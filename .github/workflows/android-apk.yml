@@ -1,0 +1,125 @@
+name: Build Android APK
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - 'v*'
+  workflow_dispatch:
+    inputs:
+      publish_release:
+        description: 'Attach ClearTop3.apk to a GitHub Release'
+        required: false
+        type: boolean
+        default: false
+      release_tag:
+        description: 'Release tag (used when publish_release is true, e.g. v1.0.0)'
+        required: false
+        type: string
+        default: 'v1.0.0'
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    name: Build ClearTop3.apk
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup JDK 21 (Gradle 9)
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Setup Gradle cache
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Run typecheck, lint, and tests
+        run: |
+          npm run typecheck
+          npm run lint
+          npm run test
+
+      - name: Build web assets for Capacitor
+        run: npm run build
+        env:
+          VITE_BASE_PATH: './'
+
+      - name: Sync Capacitor Android project
+        run: npx cap sync android
+
+      - name: Build APK (signed release if secrets exist, otherwise debug)
+        id: build_apk
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_STORE_PASSWORD: ${{ secrets.ANDROID_STORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          mkdir -p release-out
+          chmod +x android/gradlew
+
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_STORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            echo "Building signed release APK..."
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > android/cleartop3-release.jks
+            cat <<EOF > android/keystore.properties
+          storeFile=cleartop3-release.jks
+          storePassword=${ANDROID_STORE_PASSWORD}
+          keyAlias=${ANDROID_KEY_ALIAS}
+          keyPassword=${ANDROID_KEY_PASSWORD}
+          EOF
+            (cd android && ./gradlew assembleRelease --no-daemon)
+            cp android/app/build/outputs/apk/release/app-release.apk release-out/ClearTop3.apk
+            echo "variant=release" >> "$GITHUB_OUTPUT"
+          else
+            echo "Signing secrets not set; building installable debug APK..."
+            (cd android && ./gradlew assembleDebug --no-daemon)
+            cp android/app/build/outputs/apk/debug/app-debug.apk release-out/ClearTop3.apk
+            echo "variant=debug" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Upload ClearTop3.apk artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ClearTop3-apk-${{ steps.build_apk.outputs.variant }}
+          path: release-out/ClearTop3.apk
+          retention-days: 30
+
+      - name: Publish GitHub Release with ClearTop3.apk
+        if: startsWith(github.ref, 'refs/tags/v') || (github.event_name == 'workflow_dispatch' && inputs.publish_release == true)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [[ "${GITHUB_REF}" == refs/tags/v* ]]; then
+            TAG="${GITHUB_REF_NAME}"
+          else
+            TAG="${{ inputs.release_tag }}"
+          fi
+
+          NOTES="Install on Android: Download \`ClearTop3.apk\` → Open → Allow Install from Unknown Sources. Built variant: \`${{ steps.build_apk.outputs.variant }}\`."
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" release-out/ClearTop3.apk --clobber
+          else
+            gh release create "$TAG" release-out/ClearTop3.apk \
+              --title "ClearTop3 $TAG" \
+              --notes "$NOTES"
+          fi

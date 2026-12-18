@@ -3,6 +3,14 @@
 **From messy head to today’s top three.**  
 A mobile-first, local-first, bilingual (**English & Turkish**) voice-to-action Android & web app inspired by **Things 3**, **Apple Voice Memos**, and **Linear Mobile**.
 
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Web%20%2F%20Mobile-D94E28?style=for-the-badge)](https://<YOUR-USERNAME>.github.io/<YOUR-REPO>/)
+[![Download Android APK](https://img.shields.io/badge/Download-ClearTop3.apk-141413?style=for-the-badge&logo=android&logoColor=white)](https://github.com/<YOUR-USERNAME>/<YOUR-REPO>/releases/latest)
+
+- **Live Demo (Web / Mobile):** Open `https://<YOUR-USERNAME>.github.io/<YOUR-REPO>/` (auto-deployed via GitHub Pages on push to `main`; tap **Demo** immediately with zero API key).
+- **Download Android APK:** Grab [`ClearTop3.apk`](https://github.com/<YOUR-USERNAME>/<YOUR-REPO>/releases/latest) from the latest GitHub Release.  
+  *Install on Android:* Download `ClearTop3.apk` → Open → Allow **Install from Unknown Sources**.
+- **Trigger your first APK release (1 line):** `git tag v1.0.0 && git push origin v1.0.0` *(auto-builds and attaches `ClearTop3.apk` via GitHub Actions).*
+
 ---
 
 ## Product Highlights
