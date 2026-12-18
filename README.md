@@ -1,37 +1,36 @@
 # ClearTop3
 
-**From messy head to today’s top three.**  
-A mobile-first, local-first, bilingual (**English & Turkish**) voice-to-action Android & web app inspired by **Things 3**, **Apple Voice Memos**, and **Linear Mobile**.
+**From messy head to today’s top three.**
 
-[![Live Demo](https://img.shields.io/badge/Live%20Demo-Web%20%2F%20Mobile-D94E28?style=for-the-badge)](https://<YOUR-USERNAME>.github.io/<YOUR-REPO>/)
-[![Download Android APK](https://img.shields.io/badge/Download-ClearTop3.apk-141413?style=for-the-badge&logo=android&logoColor=white)](https://github.com/<YOUR-USERNAME>/<YOUR-REPO>/releases/latest)
+A mobile-first, local-first, bilingual (English & Turkish) voice-to-action Android & web app inspired by Things 3, Apple Voice Memos, and Linear Mobile.
 
-- **Live Demo (Web / Mobile):** Open `https://<YOUR-USERNAME>.github.io/<YOUR-REPO>/` (auto-deployed via GitHub Pages on push to `main`; tap **Demo** immediately with zero API key).
-- **Download Android APK:** Grab [`ClearTop3.apk`](https://github.com/<YOUR-USERNAME>/<YOUR-REPO>/releases/latest) from the latest GitHub Release.  
-  *Install on Android:* Download `ClearTop3.apk` → Open → Allow **Install from Unknown Sources**.
-- **Trigger your first APK release (1 line):** `git tag v1.0.0 && git push origin v1.0.0` *(auto-builds and attaches `ClearTop3.apk` via GitHub Actions).*
+[[https://img.shields.io/badge/Live%20Demo-Web%20%2F%20Mobile-D94E28?style=for-the-badge]](https://meraqaras-svg.github.io/ClearTop3/)
+[[https://img.shields.io/badge/Download-ClearTop3.apk-141413?style=for-the-badge&logo=android&logoColor=white]](https://github.com/meraqaras-svg/ClearTop3/releases/latest)
 
----
+- **Live Demo (Web / Mobile):** Open [https://meraqaras-svg.github.io/ClearTop3/](https://meraqaras-svg.github.io/ClearTop3/) *(auto-deployed via GitHub Pages on push to `main`; tap **Demo** immediately with zero API key).*
+- **Download Android APK:** Grab [`ClearTop3.apk`](https://github.com/meraqaras-svg/ClearTop3/releases/latest) from the latest GitHub Release.
+- **Install on Android:** Download `ClearTop3.apk` → Open → Allow *Install from Unknown Sources*.
+- **Trigger a new APK release (1 line):**
+  ```bash
+  git tag v1.0.0 && git push origin v1.0.0
+  ```
+  *(Auto-builds and attaches `ClearTop3.apk` via GitHub Actions.)*
 
 ## Product Highlights
-
-- **Calm, Intentional Mobile Craft**: Warm alabaster light mode (`#F7F6F2`), true obsidian dark mode (`#0D0D0F`), hairline borders, tabular numerals (`tabular-nums`), and a single restrained accent (**Signal Terracotta `#D94E28`**).
-- **One-Handed Thumb-Zone Capture**: Persistent bottom floating voice dock with live audio waveform, haptic feedback (`@capacitor/haptics`), quick text sheet, and one-tap **Demo** mode.
-- **Strict Top 3 Discipline**:
+- **Calm, Intentional Mobile Craft:** Warm alabaster light mode (`#F7F6F2`), true obsidian dark mode (`#0D0D0F`), hairline borders, tabular numerals (`tabular-nums`), and a single restrained accent (Signal Terracotta `#D94E28`).
+- **One-Handed Thumb-Zone Capture:** Persistent bottom floating voice dock with live audio waveform, haptic feedback (`@capacitor/haptics`), quick text sheet, and one-tap Demo mode.
+- **Strict Top 3 Discipline:**
   - **Top 3 Actions** (capped at 3, swipe right to complete, swipe left to defer, tap to edit/move)
   - **Quick Wins (<5m)** (collapsible row)
   - **Parking Lot** (compact pill → Bottom Sheet)
   - **25-Minute Focus Block** (expanded Bottom Sheet with circular progress ring & gentle chime)
-- **Offline & Privacy-First**: Zero accounts, zero ads, zero trackers. Instant cold start offline. Includes **Settings → Privacy & Data → Delete All My Data**.
-- **Play Store-Safe AI Architecture**: Never bundles a Gemini API key in the APK/AAB. Supports:
-  1. Built-in **Demo** mode & deterministic on-device fallback (zero setup)
-  2. **HTTPS Backend Proxy URL** (recommended for public Play Store launches)
-  3. **Personal Gemini API Key (BYOK)** stored only on-device (`@google/genai`, `gemini-4-hydrogen`, `store: false`, lazily loaded)
-
----
+- **Offline & Privacy-First:** Zero accounts, zero ads, zero trackers. Instant cold start offline. Includes *Settings → Privacy & Data → Delete All My Data*.
+- **Play Store-Safe AI Architecture:** Never bundles a Gemini API key in the APK/AAB. Supports:
+  1. Built-in Demo mode & deterministic on-device fallback (zero setup)
+  2. HTTPS Backend Proxy URL (recommended for public Play Store launches)
+  3. Personal Gemini API Key (BYOK) stored only on-device (`@google/genai`, `gemini-4-hydrogen`, `store: false`, lazily loaded)
 
 ## Architecture
-
 ```text
 cleartop3/
 ├── capacitor.config.ts           # com.cleartop3.app, edge-to-edge StatusBar & SplashScreen
@@ -68,18 +67,14 @@ cleartop3/
 └── PLAY_STORE_LISTING.md         # EN/TR store copy, Data Safety answers & screenshot plan
 ```
 
----
-
 ## Local Web Development
-
 ```bash
 npm install
 cp .env.example .env
 npm run dev
 ```
 
-### Verification Commands
-
+## Verification Commands
 ```bash
 npm run typecheck   # Strict TypeScript (tsc --noEmit)
 npm run lint        # ESLint
@@ -87,10 +82,7 @@ npm run test        # Vitest unit + integration tests
 npm run build       # Production Vite bundle
 ```
 
----
-
 ## Building the Android App Bundle (`.aab`) for Google Play
-
 ### Prerequisites
 - Android Studio (or Android SDK 35+ command-line tools)
 - JDK 17+
@@ -112,7 +104,6 @@ Copy `android/keystore.properties.example` to `android/keystore.properties` (alr
 cd android
 ./gradlew bundleRelease
 ```
-The Play Store-ready bundle is written to:
-`android/app/build/outputs/bundle/release/app-release.aab`
+The Play Store-ready bundle is written to: `android/app/build/outputs/bundle/release/app-release.aab`.
 
-For Play Store copy, Data Safety form answers, and screenshot specifications, see [`PLAY_STORE_LISTING.md`](./PLAY_STORE_LISTING.md) and [`PRIVACY_POLICY.md`](./PRIVACY_POLICY.md).
+For Play Store copy, Data Safety form answers, and screenshot specifications, see [`PLAY_STORE_LISTING.md`](PLAY_STORE_LISTING.md) and [`PRIVACY_POLICY.md`](PRIVACY_POLICY.md).
