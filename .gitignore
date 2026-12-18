@@ -1,7 +1,7 @@
 # Dependencies
 node_modules/
 
-# Build outputs
+# Web build outputs
 dist/
 dist-ssr/
 coverage/
@@ -11,6 +11,18 @@ coverage/
 .env
 .env.local
 .env.*.local
+
+# Android signing & build artifacts (Play Store critical)
+*.keystore
+*.jks
+android/keystore.properties
+android/local.properties
+android/.gradle/
+android/build/
+android/app/build/
+android/app/release/
+android/captures/
+google-services.json
 
 # Editor & OS
 .DS_Store

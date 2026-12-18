@@ -1,27 +1,24 @@
 # ClearTop3
 
 **From messy head to today’s top three.**  
-A local-first, bilingual (**English & Turkish**) voice-to-action web app inspired by Linear, Things 3, and Apple Reminders. Dump unstructured thoughts by voice or text and get only today’s **Top 3** actions, **Quick Wins (<5 min)**, and a **Parking Lot**.
-
-> **Preview Placeholder**  
-> _Add a screenshot or short GIF of the Light/Dark workspace and 25-min inline focus timer here (`./docs/preview.gif`)._
+A mobile-first, local-first, bilingual (**English & Turkish**) voice-to-action Android & web app inspired by **Things 3**, **Apple Voice Memos**, and **Linear Mobile**.
 
 ---
 
-## Why ClearTop3?
+## Product Highlights
 
-Most task managers turn into infinite backlogs. ClearTop3 is built for the moment your head is overloaded:
-
-- **Voice or Text Capture**: Prominent Web Speech API microphone (`en-US` and `tr-TR`) with live interim transcripts and a clean auto-resizing text fallback (`⌘/Ctrl + Enter` to clarify).
-- **One-Click Demo Mode**: Realistic English and Turkish messy brain-dump samples built in — test the full flow immediately with zero API key or microphone.
-- **Strict Prioritization (Gemini API)**: Uses the official `@google/genai` Interactions API (`gemini-4-hydrogen`, `store: false`, structured JSON schema) to return:
-  - `top_3` — strictly capped at 3 highest-leverage tasks (`title`, `estimate_min`, `reason`)
-  - `quick_wins` — actions strictly under 5 minutes (`title`, `estimate_min`)
-  - `parking_lot` — deferred items (`title`, `suggested_when`)
-  - `focus_tip` — one calm, practical sentence on where to start
-- **Deterministic Offline Fallback**: Works even without a Gemini API key or network access using a local heuristic parser.
-- **Tactile Execution**: Smooth check-off animations, inline task editing, one-click moves between buckets (auto-swapping when Top 3 is full), and an isolated 25-minute inline focus timer next to any task.
-- **Local-First & Privacy-First**: Zero accounts, zero backend. Sessions, daily history, preferences, and streak count stay in your browser’s `localStorage`.
+- **Calm, Intentional Mobile Craft**: Warm alabaster light mode (`#F7F6F2`), true obsidian dark mode (`#0D0D0F`), hairline borders, tabular numerals (`tabular-nums`), and a single restrained accent (**Signal Terracotta `#D94E28`**).
+- **One-Handed Thumb-Zone Capture**: Persistent bottom floating voice dock with live audio waveform, haptic feedback (`@capacitor/haptics`), quick text sheet, and one-tap **Demo** mode.
+- **Strict Top 3 Discipline**:
+  - **Top 3 Actions** (capped at 3, swipe right to complete, swipe left to defer, tap to edit/move)
+  - **Quick Wins (<5m)** (collapsible row)
+  - **Parking Lot** (compact pill → Bottom Sheet)
+  - **25-Minute Focus Block** (expanded Bottom Sheet with circular progress ring & gentle chime)
+- **Offline & Privacy-First**: Zero accounts, zero ads, zero trackers. Instant cold start offline. Includes **Settings → Privacy & Data → Delete All My Data**.
+- **Play Store-Safe AI Architecture**: Never bundles a Gemini API key in the APK/AAB. Supports:
+  1. Built-in **Demo** mode & deterministic on-device fallback (zero setup)
+  2. **HTTPS Backend Proxy URL** (recommended for public Play Store launches)
+  3. **Personal Gemini API Key (BYOK)** stored only on-device (`@google/genai`, `gemini-4-hydrogen`, `store: false`, lazily loaded)
 
 ---
 
@@ -29,37 +26,43 @@ Most task managers turn into infinite backlogs. ClearTop3 is built for the momen
 
 ```text
 cleartop3/
+├── capacitor.config.ts           # com.cleartop3.app, edge-to-edge StatusBar & SplashScreen
+├── android/                      # Native Capacitor Android project (portrait, adaptive + monochrome icons)
 ├── src/
 │   ├── components/
-│   │   ├── Header.tsx           # Brand mark, streak pill, EN/TR switch, theme, drawers
-│   │   ├── CaptureComposer.tsx  # Voice + text brain-dump input, Try Demo, ⌘↵ submit
-│   │   ├── TaskBoard.tsx        # Top 3, Quick Wins, Parking Lot + isolated focus timer
-│   │   ├── TaskRow.tsx          # Memoized tactile row (checkbox, inline edit, move, timer)
-│   │   ├── HistoryDrawer.tsx    # Daily session archive & streak stats
-│   │   └── SettingsModal.tsx    # Optional local Gemini API key, theme, language
-│   ├── hooks/
-│   │   ├── useSpeechCapture.ts  # Web Speech API (en-US / tr-TR) with graceful errors
-│   │   └── useFocusTimer.ts     # Drift-free 25-min timer with gentle Web Audio chime
+│   │   ├── MobileHeader.tsx      # Date, tiny SVG completion ring (0/3), Offline pill, Settings
+│   │   ├── MobileTaskRow.tsx     # >=48dp swipeable rows (complete/defer), haptics, focus trigger
+│   │   ├── VoiceCaptureDock.tsx  # Persistent thumb-zone bar + live audio waveform
+│   │   ├── BottomSheet.tsx       # Safe-area-aware accessible bottom sheet primitive
+│   │   ├── CaptureSheet.tsx      # Voice/text dump composer sheet
+│   │   ├── FocusTimerSheet.tsx   # Expanded 25-min tabular countdown sheet
+│   │   ├── ParkingLotSheet.tsx   # Deferred items sheet with one-tap promote to Top 3
+│   │   ├── TaskActionSheet.tsx   # Edit title, move bucket, delete
+│   │   ├── HistorySheet.tsx      # Daily sessions & streak count
+│   │   ├── SettingsSheet.tsx     # Language, Theme, Proxy/BYOK, Privacy & Delete All Data
+│   │   └── MicPermissionSheet.tsx# Graceful RECORD_AUDIO denied sheet + App Settings deep link
+│   ├── native/
+│   │   ├── haptics.ts            # @capacitor/haptics with web vibration fallback
+│   │   └── platform.ts           # StatusBar, SplashScreen, Preferences mirror, Android settings
 │   ├── services/
-│   │   ├── geminiService.ts     # @google/genai Interactions API + structured JSON schema
-│   │   └── demoSamples.ts       # Bilingual realistic brain-dump samples
+│   │   ├── geminiService.ts      # Proxy -> BYOK (@google/genai, store: false) -> On-device fallback
+│   │   └── demoSamples.ts        # Realistic English & Turkish messy brain-dump demos
 │   ├── lib/
-│   │   ├── sanitize.ts          # Input & AI output sanitization and bounds clamping
-│   │   ├── schema.ts            # Strict JSON extraction, validation & local fallback parser
-│   │   ├── taskState.ts         # Pure immutable transitions (max-3 Top 3 invariant)
-│   │   └── storage.ts           # Versioned localStorage repository & streak calculator
-│   ├── i18n/copy.ts             # Idiomatic English & Turkish UI copy
-│   └── types/domain.ts          # Strict TypeScript domain models
+│   │   ├── sanitize.ts           # Input & AI output sanitization
+│   │   ├── schema.ts             # Strict JSON schema validator & offline heuristic parser
+│   │   ├── taskState.ts          # Immutable state transitions & max-3 Top 3 enforcement
+│   │   └── storage.ts            # localStorage + Preferences persistence & Delete All Data
+│   └── hooks/
+│       ├── useSpeechCapture.ts   # Web Speech API (en-US / tr-TR)
+│       ├── useFocusTimer.ts      # Drift-free 25-min timer
+│       └── useOnlineStatus.ts    # Offline detection
+├── PRIVACY_POLICY.md             # Play Store Privacy Policy
+└── PLAY_STORE_LISTING.md         # EN/TR store copy, Data Safety answers & screenshot plan
 ```
 
 ---
 
-## Local Setup
-
-### Prerequisites
-- Node.js 20+ and npm
-
-### Install & Run
+## Local Web Development
 
 ```bash
 npm install
@@ -67,32 +70,41 @@ cp .env.example .env
 npm run dev
 ```
 
-Open the local URL shown by Vite (typically `http://localhost:5173`).
-
-### API Key Handling (Security & Privacy)
-- **Zero-key experience**: Leave `VITE_GEMINI_API_KEY` empty to use **Try Demo** or the built-in local heuristic parser immediately.
-- **BYOK in the browser**: Open **Settings** in the app and paste your Gemini API key. It is stored only in your browser’s `localStorage` and sent directly to Google’s Gemini API with `store: false`.
-- **Environment variable (dev)**: Optionally set `VITE_GEMINI_API_KEY` in `.env` (already listed in `.gitignore` — never commit real keys).
-- **Production note**: For a multi-user public deployment where you fund API usage, route Gemini requests through a lightweight serverless proxy rather than embedding a shared key in client bundles.
-
----
-
-## Scripts
+### Verification Commands
 
 ```bash
-npm run dev        # Start Vite dev server
-npm run test       # Run Vitest unit & integration test suite
-npm run typecheck  # Strict TypeScript check (tsc --noEmit)
-npm run lint       # ESLint check
-npm run build      # Typecheck + production Vite bundle
+npm run typecheck   # Strict TypeScript (tsc --noEmit)
+npm run lint        # ESLint
+npm run test        # Vitest unit + integration tests
+npm run build       # Production Vite bundle
 ```
 
 ---
 
-## Tech Stack
+## Building the Android App Bundle (`.aab`) for Google Play
 
-- **React 19** + **TypeScript (strict)** + **Vite**
-- **Tailwind CSS v4** (custom light/dark surfaces, tabular monospace metrics)
-- **@google/genai** (Interactions API, structured JSON output, `store: false`)
-- **Web Speech API** (`en-US` / `tr-TR`)
-- **Vitest** + **React Testing Library**
+### Prerequisites
+- Android Studio (or Android SDK 35+ command-line tools)
+- JDK 17+
+
+### 1. Build Web Assets & Sync Native Android
+```bash
+npm run android:sync
+```
+
+### 2. Configure Release Signing (Never Commit Keystores)
+Generate an upload keystore (stored safely outside version control):
+```bash
+keytool -genkey -v -keystore android/cleartop3-release.jks -keyalg RSA -keysize 2048 -validity 10000 -alias cleartop3
+```
+Copy `android/keystore.properties.example` to `android/keystore.properties` (already in `.gitignore`) and fill in your credentials.
+
+### 3. Generate Signed `.aab`
+```bash
+cd android
+./gradlew bundleRelease
+```
+The Play Store-ready bundle is written to:
+`android/app/build/outputs/bundle/release/app-release.aab`
+
+For Play Store copy, Data Safety form answers, and screenshot specifications, see [`PLAY_STORE_LISTING.md`](./PLAY_STORE_LISTING.md) and [`PRIVACY_POLICY.md`](./PRIVACY_POLICY.md).

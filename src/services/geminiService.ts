@@ -1,7 +1,7 @@
 import type { Language, ParsedPlan, PlanSource } from '../types/domain';
 import { sanitizeMultilineDump } from '../lib/sanitize';
 import { buildLocalFallbackPlan, parseAndValidateAIOutput } from '../lib/schema';
-import { loadLocalApiKey } from '../lib/storage';
+import { isValidProxyEndpoint, loadLocalApiKey, loadProxyEndpoint } from '../lib/storage';
 
 const DEFAULT_MODEL = 'gemini-4-hydrogen';
 
@@ -71,11 +71,25 @@ function buildSystemInstruction(language: Language): string {
   ].join('\n');
 }
 
+/**
+ * Play Store Security: Never bundle a hardcoded API key into a release APK/AAB.
+ * Keys are provided either via a backend proxy endpoint or user-supplied BYOK in Settings.
+ */
 export function resolveApiKey(): string {
   const localKey = loadLocalApiKey();
   if (localKey) return localKey;
-  const envKey = (import.meta.env.VITE_GEMINI_API_KEY as string | undefined) ?? '';
-  return envKey.trim();
+  if (import.meta.env.DEV) {
+    const devKey = (import.meta.env.VITE_GEMINI_API_KEY as string | undefined) ?? '';
+    return devKey.trim();
+  }
+  return '';
+}
+
+export function resolveProxyEndpoint(): string {
+  const localProxy = loadProxyEndpoint();
+  if (localProxy && isValidProxyEndpoint(localProxy)) return localProxy;
+  const envProxy = (import.meta.env.VITE_AI_PROXY_URL as string | undefined) ?? '';
+  return envProxy.trim() && isValidProxyEndpoint(envProxy.trim()) ? envProxy.trim() : '';
 }
 
 export function resolveModel(): string {
@@ -90,11 +104,11 @@ export interface OrganizeDumpResult {
 }
 
 /**
- * Sends a sanitized brain dump to the Gemini Interactions API for structured JSON parsing.
- * - Uses `store: false` for privacy.
- * - Falls back cleanly to deterministic local parsing when no API key is configured.
- * - Throws an explicit Error if an API key IS configured and the request/parsing fails,
- *   allowing the UI to surface a clear retry or local-fallback choice.
+ * Organizes a sanitized brain dump:
+ * 1. If offline -> deterministic local parser immediately.
+ * 2. If a secure HTTPS proxy endpoint is configured -> calls proxy (no key on device).
+ * 3. If a user-supplied Gemini API key is configured -> lazily loads @google/genai (`store: false`).
+ * 4. Otherwise -> deterministic local parser so the app works with zero setup.
  */
 export async function organizeBrainDump(
   rawDump: string,
@@ -107,6 +121,45 @@ export async function organizeBrainDump(
         ? 'Lütfen önce birkaç düşünce yaz veya konuş.'
         : 'Please speak or type at least one thought first.'
     );
+  }
+
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) {
+    return {
+      plan: buildLocalFallbackPlan(cleanedDump, language),
+      source: 'fallback',
+    };
+  }
+
+  const proxyUrl = resolveProxyEndpoint();
+  if (proxyUrl) {
+    const response = await fetch(proxyUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        dump: cleanedDump,
+        language,
+        model: resolveModel(),
+      }),
+    });
+
+    if (!response.ok) {
+      throw new Error(`Proxy returned HTTP ${response.status}`);
+    }
+
+    const rawText = await response.text();
+    const validated = parseAndValidateAIOutput(rawText, language);
+    if (!validated.ok) {
+      return {
+        plan: buildLocalFallbackPlan(cleanedDump, language),
+        source: 'fallback',
+        warning: validated.error,
+      };
+    }
+
+    return {
+      plan: validated.plan,
+      source: 'gemini',
+    };
   }
 
   const apiKey = resolveApiKey();

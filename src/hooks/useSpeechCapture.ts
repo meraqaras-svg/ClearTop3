@@ -60,7 +60,8 @@ export interface UseSpeechCaptureReturn {
 
 export function useSpeechCapture(
   language: Language,
-  onFinalTranscript: (text: string) => void
+  onFinalTranscript: (text: string) => void,
+  onError?: (kind: Exclude<SpeechErrorKind, null>) => void
 ): UseSpeechCaptureReturn {
   const isSupported = getSpeechRecognitionCtor() !== null;
   const [isListening, setIsListening] = useState(false);
@@ -69,10 +70,12 @@ export function useSpeechCapture(
 
   const recognitionRef = useRef<SpeechRecognitionLike | null>(null);
   const onFinalRef = useRef(onFinalTranscript);
+  const onErrorRef = useRef(onError);
 
   useEffect(() => {
     onFinalRef.current = onFinalTranscript;
-  }, [onFinalTranscript]);
+    onErrorRef.current = onError;
+  }, [onFinalTranscript, onError]);
 
   const stopListening = useCallback(() => {
     if (recognitionRef.current) {
@@ -90,6 +93,7 @@ export function useSpeechCapture(
     const Ctor = getSpeechRecognitionCtor();
     if (!Ctor) {
       setError('unsupported');
+      onErrorRef.current?.('unsupported');
       return;
     }
 
@@ -125,8 +129,10 @@ export function useSpeechCapture(
       recognition.onerror = (event) => {
         if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
           setError('denied');
+          onErrorRef.current?.('denied');
         } else if (event.error !== 'aborted' && event.error !== 'no-speech') {
           setError('error');
+          onErrorRef.current?.('error');
         }
         setIsListening(false);
         setInterimTranscript('');

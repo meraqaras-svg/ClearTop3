@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">ClearTop3</string>
+    <string name="title_activity_main">ClearTop3</string>
+    <string name="package_name">com.cleartop3.app</string>
+    <string name="custom_url_scheme">com.cleartop3.app</string>
+</resources>

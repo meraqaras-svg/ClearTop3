@@ -3,9 +3,13 @@ import {
   STORAGE_KEY,
   calculateStreak,
   createDefaultState,
+  deleteAllUserData,
+  isValidProxyEndpoint,
   loadLocalApiKey,
+  loadProxyEndpoint,
   loadStoredState,
   saveLocalApiKey,
+  saveProxyEndpoint,
   saveStoredState,
 } from '../storage';
 import { createSessionFromPlan } from '../taskState';
@@ -68,6 +72,31 @@ describe('localStorage persistence', () => {
     expect(loadLocalApiKey()).toBe('test-key-123');
     saveLocalApiKey('   ');
     expect(loadLocalApiKey()).toBe('');
+  });
+
+  it('validates and stores HTTPS proxy endpoints and wipes all data on deleteAllUserData', () => {
+    expect(isValidProxyEndpoint('https://api.cleartop3.app/clarify')).toBe(true);
+    expect(isValidProxyEndpoint('http://localhost:8787/clarify')).toBe(true);
+    expect(isValidProxyEndpoint('http://insecure.example.com/clarify')).toBe(false);
+    expect(isValidProxyEndpoint('javascript:alert(1)')).toBe(false);
+
+    expect(saveProxyEndpoint('http://insecure.example.com')).toBe(false);
+    expect(saveProxyEndpoint('https://api.cleartop3.app/clarify')).toBe(true);
+    expect(loadProxyEndpoint()).toBe('https://api.cleartop3.app/clarify');
+
+    const session = makeDatedSession('2026-12-18', 1);
+    saveStoredState({
+      ...createDefaultState(),
+      sessions: [session],
+      activeSessionId: session.id,
+    });
+    saveLocalApiKey('user-key');
+
+    deleteAllUserData();
+
+    expect(loadStoredState().sessions).toEqual([]);
+    expect(loadLocalApiKey()).toBe('');
+    expect(loadProxyEndpoint()).toBe('');
   });
 });
 

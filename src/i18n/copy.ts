@@ -9,6 +9,7 @@ export interface Copy {
   history: string;
   settings: string;
   newDump: string;
+  typeDump: string;
   tryDemo: string;
   tryAnotherDemo: string;
   dumpPlaceholder: string;
@@ -16,11 +17,14 @@ export interface Copy {
   micStop: string;
   micListening: string;
   micUnsupported: string;
-  micDenied: string;
+  micDeniedTitle: string;
+  micDeniedBody: string;
+  openAppSettings: string;
+  useTextInstead: string;
   micError: string;
   organizeAction: string;
   organizing: string;
-  shortcutHint: string;
+  organizingSubtitle: string;
   clearInput: string;
   emptyStateTitle: string;
   emptyStateSubtitle: string;
@@ -33,6 +37,7 @@ export interface Copy {
   focusTipLabel: string;
   minutesShort: (m: number) => string;
   startFocus: string;
+  focusSessionTitle: string;
   pauseFocus: string;
   resumeFocus: string;
   resetFocus: string;
@@ -44,12 +49,15 @@ export interface Copy {
   moveToParkingLot: string;
   addTaskPlaceholder: string;
   addTaskButton: string;
+  saveChanges: string;
   top3FullNotice: string;
   demotedNotice: (title: string) => string;
+  deferredNotice: (title: string) => string;
   sourceGemini: string;
   sourceDemo: string;
   sourceFallback: string;
   fallbackBanner: string;
+  offlinePill: string;
   errorPrefix: string;
   allDoneTitle: string;
   allDoneSubtitle: string;
@@ -57,22 +65,33 @@ export interface Copy {
   historyEmpty: string;
   deleteSession: string;
   settingsTitle: string;
+  aiConnectionSection: string;
+  proxyLabel: string;
+  proxyHelp: string;
+  proxyPlaceholder: string;
+  proxyInvalid: string;
   apiKeyLabel: string;
   apiKeyHelp: string;
   apiKeyPlaceholder: string;
-  apiKeySaved: string;
-  saveKey: string;
-  clearKey: string;
+  savedLocally: string;
+  save: string;
+  clear: string;
   themeLabel: string;
   themeLight: string;
   themeDark: string;
   themeSystem: string;
   languageLabel: string;
-  privacyNote: string;
+  privacySectionTitle: string;
+  privacyBody: string;
+  deleteAllData: string;
+  deleteAllConfirm: string;
+  deleteAllDone: string;
+  cancel: string;
   close: string;
   showOriginalDump: string;
   hideOriginalDump: string;
   emptyBucket: string;
+  swipeHint: string;
 }
 
 export const COPY: Record<Language, Copy> = {
@@ -81,155 +100,195 @@ export const COPY: Record<Language, Copy> = {
     tagline: 'From messy head to today’s top three.',
     today: 'Today',
     streakDays: (n) => (n === 1 ? '1 day' : `${n} days`),
-    completedCount: (done, total) => `${done} of ${total} done`,
+    completedCount: (done, total) => `${done}/${total}`,
     history: 'History',
     settings: 'Settings',
-    newDump: 'New dump',
-    tryDemo: 'Try Demo',
-    tryAnotherDemo: 'Another demo',
+    newDump: 'Brain dump',
+    typeDump: 'Type',
+    tryDemo: 'Demo',
+    tryAnotherDemo: 'Demo',
     dumpPlaceholder:
-      'Speak or type everything on your mind — half-finished tasks, worries, emails, ideas. Don’t organize it.',
+      'Speak or type everything on your mind — half-finished tasks, emails, worries, ideas. Don’t organize it.',
     micStart: 'Speak',
-    micStop: 'Stop',
+    micStop: 'Done',
     micListening: 'Listening…',
-    micUnsupported: 'Voice input isn’t supported in this browser. Type your thoughts below.',
-    micDenied: 'Microphone access was blocked. Allow mic permission or type below.',
+    micUnsupported: 'Voice capture isn’t available in this browser. Type your thoughts instead.',
+    micDeniedTitle: 'Microphone access is off',
+    micDeniedBody:
+      'ClearTop3 only listens when you tap the mic button. Enable Microphone in Android App Settings, or type your brain dump below.',
+    openAppSettings: 'Open App Settings',
+    useTextInstead: 'Type instead',
     micError: 'Could not capture audio. Try again or type below.',
     organizeAction: 'Clarify Today',
     organizing: 'Clarifying…',
-    shortcutHint: '⌘↵ to clarify',
+    organizingSubtitle: 'Picking your Top 3, Quick Wins, and Parking Lot',
     clearInput: 'Clear',
-    emptyStateTitle: 'Empty your head. Keep only three.',
+    emptyStateTitle: 'Empty your head.',
     emptyStateSubtitle:
-      'Dump everything competing for your attention. ClearTop3 separates what truly matters today from quick wins and later.',
-    top3Title: 'Top 3 Today',
-    top3Subtitle: 'Highest leverage — strictly capped at three.',
+      'Tap the mic or type everything competing for your attention. Keep only three actions for today.',
+    top3Title: 'Top 3',
+    top3Subtitle: 'Highest leverage today',
     quickWinsTitle: 'Quick Wins',
-    quickWinsSubtitle: 'Under 5 min',
+    quickWinsSubtitle: '<5m',
     parkingLotTitle: 'Parking Lot',
     parkingLotSubtitle: 'Safe to defer',
-    focusTipLabel: 'Where to start',
+    focusTipLabel: 'Start here',
     minutesShort: (m) => `${m}m`,
-    startFocus: 'Start 25m focus timer',
-    pauseFocus: 'Pause timer',
-    resumeFocus: 'Resume timer',
-    resetFocus: 'Reset timer',
+    startFocus: 'Focus 25m',
+    focusSessionTitle: 'Focus Block',
+    pauseFocus: 'Pause',
+    resumeFocus: 'Resume',
+    resetFocus: 'Reset',
     focusComplete: 'Focus block complete',
     editTask: 'Edit task',
-    deleteTask: 'Delete task',
+    deleteTask: 'Delete',
     moveToTop3: 'Move to Top 3',
-    moveToQuickWins: 'Move to Quick Wins',
-    moveToParkingLot: 'Move to Parking Lot',
+    moveToQuickWins: 'Quick Wins',
+    moveToParkingLot: 'Defer to Parking Lot',
     addTaskPlaceholder: 'Add item…',
     addTaskButton: 'Add',
-    top3FullNotice: 'Top 3 is full. Move or swap an item to keep focus tight.',
-    demotedNotice: (title) => `Moved “${title}” to Parking Lot to keep Top 3 at three.`,
+    saveChanges: 'Save',
+    top3FullNotice: 'Top 3 is capped at three.',
+    demotedNotice: (title) => `Moved “${title}” to Parking Lot to keep Top 3 focused.`,
+    deferredNotice: (title) => `Deferred “${title}” to Parking Lot.`,
     sourceGemini: 'Gemini',
     sourceDemo: 'Demo',
-    sourceFallback: 'Local',
-    fallbackBanner:
-      'Organized locally (no Gemini API key set). Add a key in Settings for full AI prioritization.',
-    errorPrefix: 'Could not reach Gemini:',
+    sourceFallback: 'On-device',
+    fallbackBanner: 'Organized on-device. Add a Proxy URL or API key in Settings for Gemini AI.',
+    offlinePill: 'Offline · On-device',
+    errorPrefix: 'Could not reach AI:',
     allDoneTitle: 'Top 3 complete.',
     allDoneSubtitle: 'Everything else today is a bonus.',
-    historyTitle: 'Recent Sessions',
-    historyEmpty: 'Your daily sessions stay here in this browser.',
+    historyTitle: 'History',
+    historyEmpty: 'Your daily sessions stay right here on this device.',
     deleteSession: 'Delete session',
     settingsTitle: 'Settings',
-    apiKeyLabel: 'Gemini API Key (optional)',
+    aiConnectionSection: 'AI Prioritization (Optional)',
+    proxyLabel: 'Backend Proxy URL (Recommended)',
+    proxyHelp: 'HTTPS endpoint that calls Gemini server-side so no API key lives on this device.',
+    proxyPlaceholder: 'https://api.example.com/clarify',
+    proxyInvalid: 'Enter a valid https:// URL.',
+    apiKeyLabel: 'Personal Gemini API Key (BYOK)',
     apiKeyHelp:
-      'Stored only in your browser’s localStorage and sent directly to Google’s Gemini API with store: false. Leave blank to use Demo or local mode.',
+      'Stored only on this device and sent directly to Google Gemini with store: false. Never bundled in the app.',
     apiKeyPlaceholder: 'AIza…',
-    apiKeySaved: 'Saved locally',
-    saveKey: 'Save key',
-    clearKey: 'Remove',
+    savedLocally: 'Saved on device',
+    save: 'Save',
+    clear: 'Clear',
     themeLabel: 'Appearance',
     themeLight: 'Light',
     themeDark: 'Dark',
     themeSystem: 'System',
     languageLabel: 'Language',
-    privacyNote: 'Zero accounts. All sessions and history stay on this device.',
+    privacySectionTitle: 'Privacy & Data',
+    privacyBody:
+      'ClearTop3 has zero accounts and zero trackers. Tasks, history, and streaks are stored locally on your device. Voice/text dumps are only sent to your configured proxy or Gemini API when you tap Clarify.',
+    deleteAllData: 'Delete All My Data',
+    deleteAllConfirm: 'Tap again to permanently erase all sessions & keys',
+    deleteAllDone: 'All local data erased.',
+    cancel: 'Cancel',
     close: 'Close',
     showOriginalDump: 'Original dump',
     hideOriginalDump: 'Hide dump',
-    emptyBucket: 'Nothing here.',
+    emptyBucket: 'Nothing here yet.',
+    swipeHint: 'Swipe right to complete · Swipe left to defer',
   },
   tr: {
     appName: 'ClearTop3',
     tagline: 'Dağınık zihinden bugünün en önemli üçüne.',
     today: 'Bugün',
     streakDays: (n) => `${n} gün`,
-    completedCount: (done, total) => `${done}/${total} tamam`,
+    completedCount: (done, total) => `${done}/${total}`,
     history: 'Geçmiş',
     settings: 'Ayarlar',
-    newDump: 'Yeni kayıt',
-    tryDemo: 'Demoyu Dene',
-    tryAnotherDemo: 'Başka demo',
+    newDump: 'Zihin dökümü',
+    typeDump: 'Yaz',
+    tryDemo: 'Demo',
+    tryAnotherDemo: 'Demo',
     dumpPlaceholder:
       'Aklındaki her şeyi konuşarak veya yazarak dök — yarım işler, e-postalar, endişeler, fikirler. Sıralamaya çalışma.',
     micStart: 'Konuş',
-    micStop: 'Durdur',
+    micStop: 'Bitti',
     micListening: 'Dinliyor…',
-    micUnsupported: 'Bu tarayıcı sesli girişi desteklemiyor. Aşağıya yazabilirsin.',
-    micDenied: 'Mikrofon izni engellendi. İzin ver veya aşağıya yaz.',
+    micUnsupported: 'Bu tarayıcıda sesli giriş desteklenmiyor. Düşüncelerini yazabilirsin.',
+    micDeniedTitle: 'Mikrofon izni kapalı',
+    micDeniedBody:
+      'ClearTop3 yalnızca mikrofon düğmesine dokunduğunda dinler. Android Uygulama Ayarları’ndan Mikrofon izni verebilir veya yazarak devam edebilirsin.',
+    openAppSettings: 'Uygulama Ayarlarını Aç',
+    useTextInstead: 'Yazarak devam et',
     micError: 'Ses alınamadı. Tekrar dene veya aşağıya yaz.',
     organizeAction: 'Bugünü Netleştir',
     organizing: 'Netleştiriliyor…',
-    shortcutHint: '⌘↵ netleştir',
+    organizingSubtitle: 'İlk 3, Hızlı Kazanımlar ve Park Alanı ayrılıyor',
     clearInput: 'Temizle',
-    emptyStateTitle: 'Zihnini boşalt. Sadece üçünü tut.',
+    emptyStateTitle: 'Zihnini boşalt.',
     emptyStateSubtitle:
-      'Dikkatini dağıtan her şeyi buraya bırak. ClearTop3 bugün gerçekten önemli olan üç işi, 5 dakikalık hızlı işleri ve sonraya kalacakları ayırır.',
-    top3Title: 'Bugünün İlk 3’ü',
-    top3Subtitle: 'En yüksek etki — en fazla üç iş.',
+      'Mikrofona dokun veya aklındaki her şeyi yaz. Bugün için yalnızca en önemli üç işi tut.',
+    top3Title: 'İlk 3',
+    top3Subtitle: 'Bugün en yüksek etki',
     quickWinsTitle: 'Hızlı Kazanımlar',
-    quickWinsSubtitle: '5 dk altı',
+    quickWinsSubtitle: '<5 dk',
     parkingLotTitle: 'Park Alanı',
     parkingLotSubtitle: 'Sonraya bırak',
-    focusTipLabel: 'Nereden başla',
+    focusTipLabel: 'Buradan başla',
     minutesShort: (m) => `${m} dk`,
-    startFocus: '25 dk odak sayacını başlat',
+    startFocus: '25 dk odak',
+    focusSessionTitle: 'Odak Bloğu',
     pauseFocus: 'Duraklat',
     resumeFocus: 'Devam et',
     resetFocus: 'Sıfırla',
     focusComplete: 'Odak bloğu bitti',
-    editTask: 'Düzenle',
+    editTask: 'Görevi düzenle',
     deleteTask: 'Sil',
     moveToTop3: 'İlk 3’e taşı',
-    moveToQuickWins: 'Hızlı Kazanımlara taşı',
-    moveToParkingLot: 'Park Alanına taşı',
+    moveToQuickWins: 'Hızlı Kazanım',
+    moveToParkingLot: 'Park Alanına ertele',
     addTaskPlaceholder: 'Madde ekle…',
     addTaskButton: 'Ekle',
-    top3FullNotice: 'İlk 3 dolu. Odağı korumak için bir maddeyi taşı veya değiştir.',
-    demotedNotice: (title) => `İlk 3’ü korumak için “${title}” Park Alanına taşındı.`,
+    saveChanges: 'Kaydet',
+    top3FullNotice: 'İlk 3 en fazla üç işle sınırlı.',
+    demotedNotice: (title) => `Odağı korumak için “${title}” Park Alanına taşındı.`,
+    deferredNotice: (title) => `“${title}” Park Alanına ertelendi.`,
     sourceGemini: 'Gemini',
     sourceDemo: 'Demo',
-    sourceFallback: 'Yerel',
-    fallbackBanner:
-      'Yerel olarak ayrıştırıldı (Gemini API anahtarı yok). Tam yapay zekâ önceliklendirmesi için Ayarlar’dan anahtar ekleyebilirsin.',
-    errorPrefix: 'Gemini’ye ulaşılamadı:',
+    sourceFallback: 'Cihazda',
+    fallbackBanner: 'Cihazda ayrıştırıldı. Gemini AI için Ayarlar’dan Proxy veya API anahtarı ekle.',
+    offlinePill: 'Çevrimdışı · Cihazda',
+    errorPrefix: 'Yapay zekâya ulaşılamadı:',
     allDoneTitle: 'İlk 3 tamamlandı.',
     allDoneSubtitle: 'Bugün geri kalan her şey bonus.',
-    historyTitle: 'Son Oturumlar',
-    historyEmpty: 'Günlük oturumların yalnızca bu tarayıcıda saklanır.',
+    historyTitle: 'Geçmiş',
+    historyEmpty: 'Günlük oturumların yalnızca bu cihazda saklanır.',
     deleteSession: 'Oturumu sil',
     settingsTitle: 'Ayarlar',
-    apiKeyLabel: 'Gemini API Anahtarı (isteğe bağlı)',
+    aiConnectionSection: 'Yapay Zekâ Bağlantısı (İsteğe bağlı)',
+    proxyLabel: 'Sunucu Proxy URL (Önerilen)',
+    proxyHelp: 'Gemini’yi sunucu tarafında çağıran HTTPS adresi; cihazda anahtar tutulmaz.',
+    proxyPlaceholder: 'https://api.ornek.com/clarify',
+    proxyInvalid: 'Geçerli bir https:// adresi gir.',
+    apiKeyLabel: 'Kişisel Gemini API Anahtarı (BYOK)',
     apiKeyHelp:
-      'Yalnızca tarayıcının localStorage alanında tutulur ve store: false ile doğrudan Google Gemini API’ye gider. Demo veya yerel mod için boş bırakabilirsin.',
+      'Yalnızca bu cihazda saklanır ve store: false ile doğrudan Google Gemini’ye gider. Uygulamaya gömülü değildir.',
     apiKeyPlaceholder: 'AIza…',
-    apiKeySaved: 'Yerel olarak kaydedildi',
-    saveKey: 'Kaydet',
-    clearKey: 'Kaldır',
+    savedLocally: 'Cihazda kaydedildi',
+    save: 'Kaydet',
+    clear: 'Temizle',
     themeLabel: 'Görünüm',
     themeLight: 'Açık',
     themeDark: 'Koyu',
     themeSystem: 'Sistem',
     languageLabel: 'Dil',
-    privacyNote: 'Hesap yok. Tüm oturumlar ve geçmiş yalnızca bu cihazda kalır.',
+    privacySectionTitle: 'Gizlilik ve Veriler',
+    privacyBody:
+      'ClearTop3 hesap veya izleyici içermez. Görevler, geçmiş ve seriler yalnızca bu cihazda tutulur. Ses/metin notları yalnızca Netleştir’e bastığında yapılandırdığın proxy veya Gemini API’ye gönderilir.',
+    deleteAllData: 'Tüm Verilerimi Sil',
+    deleteAllConfirm: 'Tüm oturumları ve anahtarları kalıcı silmek için tekrar dokun',
+    deleteAllDone: 'Tüm yerel veriler silindi.',
+    cancel: 'Vazgeç',
     close: 'Kapat',
     showOriginalDump: 'Ham not',
     hideOriginalDump: 'Notu gizle',
-    emptyBucket: 'Burada madde yok.',
+    emptyBucket: 'Henüz madde yok.',
+    swipeHint: 'Tamamlamak için sağa · Ertelemek için sola kaydır',
   },
 };

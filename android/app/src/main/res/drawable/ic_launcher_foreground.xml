@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Top priority bar in Signal Terracotta -->
+    <path
+        android:fillColor="#D94E28"
+        android:pathData="M32,37h44a3.5,3.5 0,0 1,0 7h-44a3.5,3.5 0,0 1,0 -7z" />
+    <!-- Second priority bar in Warm Alabaster -->
+    <path
+        android:fillColor="#F7F6F2"
+        android:pathData="M32,50.5h34a3.5,3.5 0,0 1,0 7h-34a3.5,3.5 0,0 1,0 -7z" />
+    <!-- Third priority bar in Muted Alabaster -->
+    <path
+        android:fillColor="#B8B6B0"
+        android:pathData="M32,64h23a3.5,3.5 0,0 1,0 7h-23a3.5,3.5 0,0 1,0 -7z" />
+</vector>
